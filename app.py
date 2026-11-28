@@ -81,7 +81,7 @@ st.dataframe(df_filtrado, use_container_width=True)
 
 
 # Gráficos
-st.subheader("Exploración visual")
+st.subheader("Visualizaciones")
 
 graf1, graf2 = st.columns(2)
 
