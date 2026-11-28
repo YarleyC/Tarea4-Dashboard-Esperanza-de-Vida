@@ -30,10 +30,10 @@ Estos hallazgos muestran asociaciones en los datos y no demuestran, por sí solo
 
    ```bash
    py -m pip install -r requirements.txt
-   
 
-Estudiante: Yarley Calderón Quintero.
-Curso: Programación para el Análisis de Datos.
-Universidad: Universidad Nacional Abierta y a Distancia (UNAD).
-Fecha Entrega: 06/12/2026 
-   
+## Información académica
+
+- **Estudiante:** Yarley Calderón Quintero.
+- **Curso:** Programación para el Análisis de Datos.
+- **Universidad:** Universidad Nacional Abierta y a Distancia (UNAD).
+- **Fecha:** 06/12/2026.
