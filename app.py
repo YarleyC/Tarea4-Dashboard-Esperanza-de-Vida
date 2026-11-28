@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -9,11 +10,42 @@ st.set_page_config(
     layout="wide"
 )
 
+COLORES = {
+    "Developed": "#1f77b4",
+    "Developing": "#ff7f0e"
+}
+
+
 @st.cache_data
 def cargar_datos():
     datos = pd.read_csv("Life Expectancy Data.csv")
     datos.columns = datos.columns.str.strip()
     return datos
+
+
+@st.cache_data
+def calcular_prueba_welch(datos):
+    desarrollados = datos.loc[
+        datos["Status"] == "Developed", "Life expectancy"
+    ].dropna()
+
+    en_desarrollo = datos.loc[
+        datos["Status"] == "Developing", "Life expectancy"
+    ].dropna()
+
+    resultado = ttest_ind(
+        desarrollados,
+        en_desarrollo,
+        equal_var=False
+    )
+
+    return (
+        resultado.statistic,
+        resultado.pvalue,
+        desarrollados.mean(),
+        en_desarrollo.mean()
+    )
+
 
 df = cargar_datos()
 
@@ -27,6 +59,7 @@ st.write(
 st.sidebar.header("Filtros")
 
 estados = ["Todos"] + sorted(df["Status"].dropna().unique().tolist())
+
 estado_seleccionado = st.sidebar.selectbox(
     "Estado de desarrollo",
     estados
@@ -44,12 +77,17 @@ anios = st.sidebar.slider(
 
 df_filtrado = df[
     df["Year"].between(anios[0], anios[1])
-].copy()
+]
 
 if estado_seleccionado != "Todos":
     df_filtrado = df_filtrado[
         df_filtrado["Status"] == estado_seleccionado
     ]
+
+# Validación de filtros
+if df_filtrado.empty:
+    st.warning("No hay datos disponibles para los filtros seleccionados.")
+    st.stop()
 
 # Indicadores
 st.subheader("Resumen de los datos seleccionados")
@@ -61,14 +99,17 @@ col1.metric(
     f"{len(df_filtrado):,}"
 )
 
+promedio = df_filtrado["Life expectancy"].mean()
+desviacion = df_filtrado["Life expectancy"].std()
+
 col2.metric(
     "Esperanza de vida promedio",
-    f"{df_filtrado['Life expectancy'].mean():.2f} años"
+    f"{promedio:.2f} años"
 )
 
 col3.metric(
     "Desviación estándar",
-    f"{df_filtrado['Life expectancy'].std():.2f} años"
+    f"{desviacion:.2f} años" if pd.notna(desviacion) else "No disponible"
 )
 
 st.caption(
@@ -79,6 +120,48 @@ st.caption(
 st.subheader("Exploración de datos")
 st.dataframe(df_filtrado, use_container_width=True)
 
+# Información dinámica
+st.subheader("Datos destacados")
+
+correlacion = df_filtrado[
+    ["Schooling", "Life expectancy"]
+].dropna()
+
+if (
+    len(correlacion) >= 2
+    and correlacion["Schooling"].nunique() > 1
+    and correlacion["Life expectancy"].nunique() > 1
+):
+    valor_correlacion = correlacion["Schooling"].corr(
+        correlacion["Life expectancy"]
+    )
+
+    st.info(
+        f"La relación entre escolaridad y esperanza de vida "
+        f"en los datos seleccionados presenta una correlación de "
+        f"{valor_correlacion:.2f}."
+    )
+else:
+    st.info(
+        "No hay suficientes datos para calcular la relación "
+        "entre escolaridad y esperanza de vida."
+    )
+
+promedios_estado = df_filtrado.groupby("Status")[
+    "Life expectancy"
+].mean()
+
+if "Developed" in promedios_estado.index and "Developing" in promedios_estado.index:
+    diferencia = (
+        promedios_estado["Developed"]
+        - promedios_estado["Developing"]
+    )
+
+    st.info(
+        f"En los datos seleccionados, la esperanza de vida promedio "
+        f"de los países desarrollados supera en {diferencia:.2f} años "
+        f"a la de los países en desarrollo."
+    )
 
 # Gráficos
 st.subheader("Visualizaciones")
@@ -86,23 +169,24 @@ st.subheader("Visualizaciones")
 graf1, graf2 = st.columns(2)
 
 with graf1:
-    conteo = (
-        df_filtrado.groupby("Status", as_index=False)
-        .size()
-        .rename(columns={"size": "Cantidad de registros"})
+    promedios = (
+        df_filtrado.groupby("Status", as_index=False)["Life expectancy"]
+        .mean()
     )
 
     fig = px.bar(
-        conteo,
+        promedios,
         x="Status",
-        y="Cantidad de registros",
+        y="Life expectancy",
         color="Status",
-        title="Registros por estado de desarrollo",
+        color_discrete_map=COLORES,
+        title="Esperanza de vida promedio por estado de desarrollo",
         labels={
             "Status": "Estado de desarrollo",
-            "Cantidad de registros": "Cantidad de registros"
+            "Life expectancy": "Esperanza de vida promedio (años)"
         }
     )
+
     st.plotly_chart(fig, use_container_width=True)
 
 with graf2:
@@ -122,6 +206,7 @@ with graf2:
             "Life expectancy": "Esperanza de vida promedio (años)"
         }
     )
+
     st.plotly_chart(fig, use_container_width=True)
 
 graf3, graf4 = st.columns(2)
@@ -132,6 +217,7 @@ with graf3:
         x="Schooling",
         y="Life expectancy",
         color="Status",
+        color_discrete_map=COLORES,
         title="Escolaridad y esperanza de vida",
         labels={
             "Schooling": "Escolaridad promedio (años)",
@@ -140,6 +226,7 @@ with graf3:
         },
         hover_data=["Country", "Year"]
     )
+
     st.plotly_chart(fig, use_container_width=True)
 
 with graf4:
@@ -148,6 +235,7 @@ with graf4:
         x="Adult Mortality",
         y="Life expectancy",
         color="Status",
+        color_discrete_map=COLORES,
         title="Mortalidad adulta y esperanza de vida",
         labels={
             "Adult Mortality": "Mortalidad adulta",
@@ -156,27 +244,33 @@ with graf4:
         },
         hover_data=["Country", "Year"]
     )
+
     st.plotly_chart(fig, use_container_width=True)
+
+# Distribución de la esperanza de vida
+st.subheader("Distribución de la esperanza de vida")
+
+fig = px.box(
+    df_filtrado,
+    x="Status",
+    y="Life expectancy",
+    color="Status",
+    color_discrete_map=COLORES,
+    title="Distribución de la esperanza de vida por estado de desarrollo",
+    labels={
+        "Status": "Estado de desarrollo",
+        "Life expectancy": "Esperanza de vida (años)"
+    }
+)
+
+st.plotly_chart(fig, use_container_width=True)
 
 # Prueba estadística de la Tarea 3
 st.subheader("Validación estadística")
 
-desarrollados = df.loc[
-    df["Status"] == "Developed", "Life expectancy"
-].dropna()
-
-en_desarrollo = df.loc[
-    df["Status"] == "Developing", "Life expectancy"
-].dropna()
-
-resultado = ttest_ind(
-    desarrollados,
-    en_desarrollo,
-    equal_var=False
+estadistico, valor_p, prom_desarrollados, prom_en_desarrollo = (
+    calcular_prueba_welch(df)
 )
-
-prom_desarrollados = desarrollados.mean()
-prom_en_desarrollo = en_desarrollo.mean()
 
 st.write(
     f"En los países desarrollados, la esperanza de vida promedio fue de "
@@ -184,9 +278,13 @@ st.write(
     f"{prom_en_desarrollo:.2f} años."
 )
 
+if valor_p < 0.001:
+    texto_p = "p < 0.001"
+else:
+    texto_p = f"p = {valor_p:.4f}"
+
 st.write(
-    f"Prueba t de Welch: t = {resultado.statistic:.2f}; "
-    f"p < 0.001."
+    f"Prueba t de Welch: t = {estadistico:.2f}; {texto_p}."
 )
 
 st.info(
@@ -240,3 +338,4 @@ Finalmente, se sugiere utilizar este tipo de información como apoyo
 para comprender las diferencias entre países y establecer estrategias
 que contribuyan a mejorar la calidad de vida de la población.
 """)
+
