@@ -199,8 +199,6 @@ with graf2:
         x="Year",
         y="Life expectancy",
         markers=True,
-        color="Status",
-        color_discrete_map=COLORES,
         title="Esperanza de vida promedio por año",
         labels={
             "Year": "Año",
