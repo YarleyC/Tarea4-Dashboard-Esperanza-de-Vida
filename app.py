@@ -159,7 +159,7 @@ with graf4:
     st.plotly_chart(fig, use_container_width=True)
 
 # Prueba estadística de la Tarea 3
-st.subheader("Comparación estadística: desarrollados y en desarrollo")
+st.subheader("Validación estadística")
 
 desarrollados = df.loc[
     df["Status"] == "Developed", "Life expectancy"
@@ -197,21 +197,46 @@ st.info(
 )
 
 # Hallazgos y recomendaciones
-st.subheader("¿Qué muestran los datos?")
+st.subheader("Acerca del análisis")
 
 st.markdown("""
-- En el conjunto analizado, los países desarrollados presentan una esperanza
-  de vida promedio mayor que los países en desarrollo.
-- La esperanza de vida promedio aumenta a lo largo del periodo observado.
-- Se observa una relación positiva entre escolaridad y esperanza de vida:
-  los registros con más años de escolaridad tienden a mostrar una esperanza
-  de vida mayor.
-- La relación entre mortalidad adulta y esperanza de vida es negativa:
-  los registros con mayor mortalidad adulta tienden a presentar una esperanza
-  de vida menor.
+### ¿Qué se analizó?
 
-Estos resultados describen asociaciones presentes en los datos; por sí solos
-no permiten afirmar que un indicador cause cambios en otro. Se recomienda
-considerar conjuntamente las condiciones de salud, educación y desarrollo
-al interpretar las diferencias entre países.
+Se analizaron datos sobre la esperanza de vida de diferentes países
+durante el periodo comprendido entre 2000 y 2015. La información
+incluye aspectos relacionados con la salud, la educación y las
+condiciones de desarrollo de cada país. El propósito fue identificar
+cómo se comporta la esperanza de vida y qué factores presentan una
+relación con ella.
+
+### ¿Qué se encontró?
+
+Los resultados muestran que los países desarrollados presentan una
+esperanza de vida promedio mayor que los países en desarrollo.
+También se observa que, con el paso de los años, la esperanza de vida
+promedio aumentó. Por otra parte, los países con mayores niveles de
+escolaridad tienden a presentar una esperanza de vida más alta,
+mientras que los registros con mayor mortalidad adulta suelen mostrar
+una esperanza de vida menor.
+
+### ¿Qué significa?
+
+Estos resultados permiten observar que las condiciones de educación
+y salud están relacionadas con las diferencias en la esperanza de
+vida entre países. También muestran la importancia de analizar la
+evolución de estos indicadores a lo largo del tiempo para comprender
+mejor las condiciones de vida de la población. Sin embargo, estas
+relaciones no significan que un solo factor explique por completo la
+esperanza de vida.
+
+### ¿Qué se recomienda?
+
+Se recomienda fortalecer las acciones relacionadas con el acceso a
+la educación y los servicios de salud, especialmente en los países
+que presentan mayores dificultades. También es importante realizar
+un seguimiento periódico de los indicadores de salud y bienestar
+para identificar necesidades y orientar mejor las decisiones.
+Finalmente, se sugiere utilizar este tipo de información como apoyo
+para comprender las diferencias entre países y establecer estrategias
+que contribuyan a mejorar la calidad de vida de la población.
 """)
