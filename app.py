@@ -75,6 +75,11 @@ st.caption(
     "Los indicadores y gráficos cambian según los filtros seleccionados."
 )
 
+# Tabla
+st.subheader("Exploración de datos")
+st.dataframe(df_filtrado, use_container_width=True)
+
+
 # Gráficos
 st.subheader("Exploración visual")
 
@@ -210,7 +215,3 @@ no permiten afirmar que un indicador cause cambios en otro. Se recomienda
 considerar conjuntamente las condiciones de salud, educación y desarrollo
 al interpretar las diferencias entre países.
 """)
-
-# Tabla
-st.subheader("Datos filtrados")
-st.dataframe(df_filtrado, use_container_width=True)
