@@ -2,6 +2,8 @@
 
 Este proyecto presenta un dashboard interactivo elaborado en Streamlit a partir del conjunto de datos *Life Expectancy Data*. El análisis explora la esperanza de vida de diferentes países y su relación con el estado de desarrollo, el año, la escolaridad y la mortalidad adulta.
 
+Se seleccionó este conjunto de datos porque contiene información sobre indicadores de salud, educación y condiciones de desarrollo de diferentes países durante el periodo 2000-2015. Estos datos permiten analizar cómo se comporta la esperanza de vida e identificar relaciones entre diferentes variables que pueden ayudar a comprender las diferencias entre países.
+
 El dashboard permite filtrar los datos por estado de desarrollo y rango de años. Los indicadores y gráficos se actualizan de acuerdo con los filtros seleccionados. También se incluye una comparación estadística entre países desarrollados y países en desarrollo, junto con una explicación sencilla de sus resultados.
 
 ## Captura del dashboard
