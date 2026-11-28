@@ -4,6 +4,14 @@ Este proyecto presenta un dashboard interactivo elaborado en Streamlit a partir 
 
 El dashboard permite filtrar los datos por estado de desarrollo y rango de años. Los indicadores y gráficos se actualizan de acuerdo con los filtros seleccionados. También se incluye una comparación estadística entre países desarrollados y países en desarrollo, junto con una explicación sencilla de sus resultados.
 
+## Captura del dashboard
+
+![Dashboard de esperanza de vida](captura-dashboard.png)
+
+## Dashboard publicado
+
+[Consultar dashboard interactivo](https://tarea4-dashboard-esperanza-de-vida-c65pwygrmed7ez6pp6mlgc.streamlit.app/)
+
 ## Hallazgos principales
 
 - La esperanza de vida promedio es mayor en los registros de países desarrollados que en los de países en desarrollo.
@@ -15,9 +23,17 @@ Estos hallazgos muestran asociaciones en los datos y no demuestran, por sí solo
 
 ## Ejecutar el dashboard en el equipo
 
-1. Instalar Python.
-2. Abrir la terminal en la carpeta del proyecto.
-3. Instalar las dependencias:
+1. Instalar Python en el equipo.
+2. Descargar o clonar el repositorio de GitHub.
+3. Abrir la terminal en la carpeta del proyecto, donde se encuentran los archivos `app.py` y `requirements.txt`.
+4. Instalar las dependencias necesarias:
 
    ```bash
    py -m pip install -r requirements.txt
+   
+
+Estudiante: Yarley Calderón Quintero.
+Curso: Programación para el Análisis de Datos.
+Universidad: Universidad Nacional Abierta y a Distancia (UNAD).
+Fecha Entrega: 06/12/2026 
+   
