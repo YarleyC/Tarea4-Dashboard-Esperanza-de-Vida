@@ -311,10 +311,20 @@ relación con ella.
 Los resultados muestran que los países desarrollados presentan una
 esperanza de vida promedio mayor que los países en desarrollo.
 También se observa que, con el paso de los años, la esperanza de vida
-promedio aumentó. Por otra parte, los países con mayores niveles de
-escolaridad tienden a presentar una esperanza de vida más alta,
-mientras que los registros con mayor mortalidad adulta suelen mostrar
-una esperanza de vida menor.
+promedio aumentó. Por otra parte, se encontró una relación positiva
+entre los años de escolaridad y la esperanza de vida,
+con un valor de correlación de 0.75. Esto significa
+que, en los datos analizados, los países con mayores
+niveles de escolaridad suelen presentar una esperanza
+de vida más alta.
+
+Este resultado muestra que la educación y la esperanza
+de vida están relacionadas, aunque no significa que
+una sea la causa directa de la otra. Por esta razón,
+se recomienda tener en cuenta ambos indicadores al
+analizar las condiciones de bienestar de los países
+y orientar futuras decisiones relacionadas con la
+educación y la salud.
 
 ### ¿Qué significa?
 
