@@ -27,11 +27,21 @@ Estos hallazgos muestran asociaciones en los datos y no demuestran, por sí solo
 
 1. Instalar Python en el equipo.
 2. Descargar o clonar el repositorio de GitHub.
-3. Abrir la terminal en la carpeta del proyecto, donde se encuentran los archivos `app.py` y `requirements.txt`.
-4. Instalar las dependencias necesarias:
+3. Abrir la terminal en la carpeta del proyecto, donde se encuentran los archivos.
+4. Verificar que en la carpeta se encuentren los siguientes archivos:
+- app.py
+- requirements.txt
+- Life Expectancy Data.csv
+5. Instalar las dependencias necesarias:
 
    ```bash
    py -m pip install -r requirements.txt
+6. Iniciar el dashboard ejecutando:
+
+   ```bash
+   py -m streamlit run app.py
+   
+7. Esperar a que Streamlit inicie la aplicación y abra el dashboard en el navegador. Si no se abre automáticamente, copiar la dirección local que aparece en la terminal y pegarla en el navegador
 
 ## Información académica
 
