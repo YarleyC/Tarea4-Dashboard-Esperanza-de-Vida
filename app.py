@@ -10,8 +10,45 @@ st.set_page_config(
 )
 
 COLORES = {
-    "Developed": "#1f77b4",
-    "Developing": "#ff7f0e"
+    "Desarrollado": "#1f77b4",
+    "En desarrollo": "#ff7f0e"
+}
+
+# Traducción de las columnas del conjunto de datos
+NOMBRES_COLUMNAS = {
+    "Country": "País",
+    "Year": "Año",
+    "Status": "Estado de desarrollo",
+    "Life expectancy": "Esperanza de vida",
+    "Adult Mortality": "Mortalidad adulta",
+    "infant deaths": "Muertes infantiles",
+    "Alcohol": "Consumo de alcohol",
+    "percentage expenditure": "Gasto porcentual en salud",
+    "Hepatitis B": "Hepatitis B",
+    "Measles": "Sarampión",
+    "BMI": "Índice de masa corporal",
+    "under-five deaths": "Muertes de menores de cinco años",
+    "Polio": "Polio",
+    "Total expenditure": "Gasto total en salud",
+    "Diphtheria": "Difteria",
+    "HIV/AIDS": "VIH/SIDA",
+    "GDP": "Producto interno bruto (PIB)",
+    "Population": "Población",
+    "thinness 1-19 years": "Delgadez entre 1 y 19 años",
+    "thinness 5-9 years": "Delgadez entre 5 y 9 años",
+    "Income composition of resources": "Índice de composición de ingresos",
+    "Schooling": "Escolaridad"
+}
+
+# Traducción de las categorías
+NOMBRES_ESTADOS = {
+    "Developed": "Desarrollado",
+    "Developing": "En desarrollo"
+}
+
+COLORES_ESTADOS = {
+    "Desarrollado": "#1f77b4",
+    "En desarrollo": "#ff7f0e"
 }
 
 
@@ -48,20 +85,29 @@ def calcular_prueba_welch(datos):
 
 df = cargar_datos()
 
+# Título y descripción
 st.title("Análisis de esperanza de vida – Life Expectancy Data")
+
 st.write(
-    "Explora cómo se relaciona la esperanza de vida con el estado de desarrollo "
-    "de los países, el paso del tiempo y algunos indicadores de salud y educación."
+    "Este dashboard presenta un análisis del conjunto de datos "
+    "Life Expectancy Data, que reúne información de diferentes países "
+    "entre 2000 y 2015. Se explora el comportamiento de la esperanza "
+    "de vida y su relación con indicadores de salud, educación y "
+    "estado de desarrollo."
 )
 
 # Filtros
 st.sidebar.header("Filtros")
 
-estados = ["Todos"] + sorted(df["Status"].dropna().unique().tolist())
+estados = {
+    "Todos": "Todos",
+    "Desarrollado": "Developed",
+    "En desarrollo": "Developing"
+}
 
 estado_seleccionado = st.sidebar.selectbox(
     "Estado de desarrollo",
-    estados
+    list(estados.keys())
 )
 
 anio_min = int(df["Year"].min())
@@ -79,14 +125,26 @@ df_filtrado = df[
 ]
 
 if estado_seleccionado != "Todos":
+    estado_original = estados[estado_seleccionado]
+
     df_filtrado = df_filtrado[
-        df_filtrado["Status"] == estado_seleccionado
+        df_filtrado["Status"] == estado_original
     ]
 
 # Validación de filtros
 if df_filtrado.empty:
-    st.warning("No hay datos disponibles para los filtros seleccionados.")
+    st.warning(
+        "No hay datos disponibles para los filtros seleccionados. "
+        "Modifica el estado de desarrollo o el rango de años."
+    )
     st.stop()
+
+# Copia para mostrar categorías en español
+df_grafico = df_filtrado.copy()
+
+df_grafico["Status"] = df_grafico["Status"].replace(
+    NOMBRES_ESTADOS
+)
 
 # Indicadores
 st.subheader("Resumen de los datos seleccionados")
@@ -112,45 +170,104 @@ col3.metric(
 )
 
 st.caption(
-    "Los indicadores y gráficos cambian según los filtros seleccionados."
+    "La desviación estándar indica qué tanto se dispersan los valores "
+    "de esperanza de vida con respecto al promedio. Un valor mayor "
+    "representa una mayor variación entre los registros."
+)
+
+st.caption(
+    "Los indicadores y gráficos de esta sección se actualizan de acuerdo "
+    "con los filtros seleccionados. Cada registro corresponde a un país "
+    "en un año determinado."
 )
 
 # Tabla
-st.subheader("Exploración de datos")
-st.dataframe(df_filtrado, use_container_width=True)
+st.subheader("Exploración de los datos")
+
+df_tabla = df_filtrado.copy()
+
+df_tabla["Status"] = df_tabla["Status"].replace(
+    NOMBRES_ESTADOS
+)
+
+df_tabla = df_tabla.rename(
+    columns=NOMBRES_COLUMNAS
+)
+
+st.dataframe(
+    df_tabla,
+    use_container_width=True
+)
 
 # Información dinámica
 st.subheader("Datos destacados")
 
-correlacion = df_filtrado[
+# Correlación entre escolaridad y esperanza de vida
+correlacion_escolaridad = df_filtrado[
     ["Schooling", "Life expectancy"]
 ].dropna()
 
 if (
-    len(correlacion) >= 2
-    and correlacion["Schooling"].nunique() > 1
-    and correlacion["Life expectancy"].nunique() > 1
+    len(correlacion_escolaridad) >= 2
+    and correlacion_escolaridad["Schooling"].nunique() > 1
+    and correlacion_escolaridad["Life expectancy"].nunique() > 1
 ):
-    valor_correlacion = correlacion["Schooling"].corr(
-        correlacion["Life expectancy"]
+    valor_correlacion = correlacion_escolaridad["Schooling"].corr(
+        correlacion_escolaridad["Life expectancy"]
     )
 
     st.info(
-        f"La relación entre escolaridad y esperanza de vida "
-        f"en los datos seleccionados presenta una correlación de "
-        f"{valor_correlacion:.2f}."
+        f"La correlación entre escolaridad y esperanza de vida "
+        f"en los datos seleccionados es de {valor_correlacion:.2f}."
     )
 else:
     st.info(
-        "No hay suficientes datos para calcular la relación "
+        "No hay suficientes datos para calcular la correlación "
         "entre escolaridad y esperanza de vida."
     )
 
+# Correlación entre mortalidad adulta y esperanza de vida
+correlacion_mortalidad = df_filtrado[
+    ["Adult Mortality", "Life expectancy"]
+].dropna()
+
+if (
+    len(correlacion_mortalidad) >= 2
+    and correlacion_mortalidad["Adult Mortality"].nunique() > 1
+    and correlacion_mortalidad["Life expectancy"].nunique() > 1
+):
+    valor_correlacion_mortalidad = correlacion_mortalidad[
+        "Adult Mortality"
+    ].corr(correlacion_mortalidad["Life expectancy"])
+
+    st.info(
+        f"La correlación entre mortalidad adulta y esperanza de vida "
+        f"en los datos seleccionados es de "
+        f"{valor_correlacion_mortalidad:.2f}."
+    )
+else:
+    st.info(
+        "No hay suficientes datos para calcular la correlación "
+        "entre mortalidad adulta y esperanza de vida."
+    )
+
+st.caption(
+    "La correlación muestra la dirección y la intensidad de la relación "
+    "entre dos variables. Una correlación positiva indica que ambas "
+    "tienden a aumentar juntas, mientras que una negativa indica que "
+    "cuando una aumenta, la otra tiende a disminuir. Esto no demuestra "
+    "que una variable sea la causa de la otra."
+)
+
+# Diferencia entre promedios por estado
 promedios_estado = df_filtrado.groupby("Status")[
     "Life expectancy"
 ].mean()
 
-if "Developed" in promedios_estado.index and "Developing" in promedios_estado.index:
+if (
+    "Developed" in promedios_estado.index
+    and "Developing" in promedios_estado.index
+):
     diferencia = (
         promedios_estado["Developed"]
         - promedios_estado["Developing"]
@@ -169,7 +286,7 @@ graf1, graf2 = st.columns(2)
 
 with graf1:
     promedios = (
-        df_filtrado.groupby("Status", as_index=False)["Life expectancy"]
+        df_grafico.groupby("Status", as_index=False)["Life expectancy"]
         .mean()
     )
 
@@ -178,7 +295,7 @@ with graf1:
         x="Status",
         y="Life expectancy",
         color="Status",
-        color_discrete_map=COLORES,
+        color_discrete_map=COLORES_ESTADOS,
         title="Esperanza de vida promedio por estado de desarrollo",
         labels={
             "Status": "Estado de desarrollo",
@@ -190,7 +307,7 @@ with graf1:
 
 with graf2:
     tendencia = (
-        df_filtrado.groupby("Year", as_index=False)["Life expectancy"]
+        df_grafico.groupby("Year", as_index=False)["Life expectancy"]
         .mean()
     )
 
@@ -212,11 +329,11 @@ graf3, graf4 = st.columns(2)
 
 with graf3:
     fig = px.scatter(
-        df_filtrado,
+        df_grafico,
         x="Schooling",
         y="Life expectancy",
         color="Status",
-        color_discrete_map=COLORES,
+        color_discrete_map=COLORES_ESTADOS,
         title="Escolaridad y esperanza de vida",
         labels={
             "Schooling": "Escolaridad promedio (años)",
@@ -228,13 +345,19 @@ with graf3:
 
     st.plotly_chart(fig, use_container_width=True)
 
+    st.caption(
+        "La escolaridad representa los años promedio de educación. "
+        "El gráfico permite observar cómo se relaciona este indicador "
+        "con la esperanza de vida."
+    )
+
 with graf4:
     fig = px.scatter(
-        df_filtrado,
+        df_grafico,
         x="Adult Mortality",
         y="Life expectancy",
         color="Status",
-        color_discrete_map=COLORES,
+        color_discrete_map=COLORES_ESTADOS,
         title="Mortalidad adulta y esperanza de vida",
         labels={
             "Adult Mortality": "Mortalidad adulta",
@@ -246,15 +369,22 @@ with graf4:
 
     st.plotly_chart(fig, use_container_width=True)
 
+    st.caption(
+        "La mortalidad adulta es un indicador relacionado con la "
+        "probabilidad de morir entre los 15 y los 60 años. El gráfico "
+        "permite observar cómo se relaciona este indicador con la "
+        "esperanza de vida."
+    )
+
 # Distribución de la esperanza de vida
 st.subheader("Distribución de la esperanza de vida")
 
 fig = px.box(
-    df_filtrado,
+    df_grafico,
     x="Status",
     y="Life expectancy",
     color="Status",
-    color_discrete_map=COLORES,
+    color_discrete_map=COLORES_ESTADOS,
     title="Distribución de la esperanza de vida por estado de desarrollo",
     labels={
         "Status": "Estado de desarrollo",
@@ -267,31 +397,64 @@ st.plotly_chart(fig, use_container_width=True)
 # Prueba estadística de la Tarea 3
 st.subheader("Validación estadística")
 
-estadistico, valor_p, prom_desarrollados, prom_en_desarrollo = (
-    calcular_prueba_welch(df)
-)
-
 st.write(
-    f"En los países desarrollados, la esperanza de vida promedio fue de "
-    f"{prom_desarrollados:.2f} años. En los países en desarrollo, fue de "
-    f"{prom_en_desarrollo:.2f} años."
-)
-
-if valor_p < 0.001:
-    texto_p = "p < 0.001"
-else:
-    texto_p = f"p = {valor_p:.4f}"
-
-st.write(
-    f"Prueba t de Welch: t = {estadistico:.2f}; {texto_p}."
+    "La prueba de Welch compara la esperanza de vida promedio entre "
+    "los países desarrollados y los países en desarrollo."
 )
 
 st.info(
-    "La diferencia entre los promedios es estadísticamente significativa. "
-    "Esto indica que la diferencia observada difícilmente se explica solo "
-    "por variación aleatoria en estos datos. La prueba no demuestra que el "
-    "estado de desarrollo sea la causa de la diferencia."
+    "Esta prueba se calcula con todos los registros del conjunto de "
+    "datos, por lo que sus resultados no cambian al modificar los filtros. "
+    "La narrativa general del análisis también se mantiene igual."
 )
+
+with st.expander("Consultar resultados de la prueba de Welch"):
+    estadistico, valor_p, prom_desarrollados, prom_en_desarrollo = (
+        calcular_prueba_welch(df)
+    )
+
+    st.write(
+        f"Esperanza de vida promedio en países desarrollados: "
+        f"{prom_desarrollados:.2f} años."
+    )
+
+    st.write(
+        f"Esperanza de vida promedio en países en desarrollo: "
+        f"{prom_en_desarrollo:.2f} años."
+    )
+
+    if valor_p < 0.001:
+        texto_p = "p < 0.001"
+    else:
+        texto_p = f"p = {valor_p:.4f}"
+
+    st.write(
+        f"Estadístico t: {estadistico:.2f}"
+    )
+
+    st.write(
+        f"Valor p: {texto_p}"
+    )
+
+    if valor_p < 0.05:
+        st.write(
+            "El resultado indica una diferencia estadísticamente "
+            "significativa entre los promedios comparados, bajo los "
+            "supuestos de la prueba."
+        )
+    else:
+        st.write(
+            "El resultado no muestra evidencia estadística suficiente "
+            "para afirmar que existe una diferencia entre los promedios."
+        )
+
+    st.caption(
+        "Precaución en la interpretación: cada registro corresponde a "
+        "un país en un año y algunos países aparecen en varios años. "
+        "Por esta razón, las observaciones pueden no ser independientes. "
+        "Esta situación puede afectar uno de los supuestos de la prueba "
+        "de Welch, por lo que el resultado debe interpretarse con cautela."
+    )
 
 # Hallazgos y recomendaciones
 st.subheader("Acerca del análisis")
@@ -303,48 +466,48 @@ Se analizaron datos sobre la esperanza de vida de diferentes países
 durante el periodo comprendido entre 2000 y 2015. La información
 incluye aspectos relacionados con la salud, la educación y las
 condiciones de desarrollo de cada país. El propósito fue identificar
-cómo se comporta la esperanza de vida y qué factores presentan una
-relación con ella.
+cómo se comporta la esperanza de vida y qué relaciones presenta
+con otros indicadores.
 
 ### ¿Qué se encontró?
 
 Los resultados muestran que los países desarrollados presentan una
 esperanza de vida promedio mayor que los países en desarrollo.
-También se observa que, con el paso de los años, la esperanza de vida
-promedio aumentó. Por otra parte, se encontró una relación positiva
-entre los años de escolaridad y la esperanza de vida,
-con un valor de correlación de 0.75. Esto significa
-que, en los datos analizados, los países con mayores
-niveles de escolaridad suelen presentar una esperanza
-de vida más alta.
+También se observa que, entre 2000 y 2015, la esperanza de vida
+promedio aumentó aproximadamente 4.87 años.
 
-Este resultado muestra que la educación y la esperanza
-de vida están relacionadas, aunque no significa que
-una sea la causa directa de la otra. Por esta razón,
-se recomienda tener en cuenta ambos indicadores al
-analizar las condiciones de bienestar de los países
-y orientar futuras decisiones relacionadas con la
-educación y la salud.
+Por otra parte, se encontró una relación positiva entre los años
+de escolaridad y la esperanza de vida, con una correlación de
+aproximadamente 0.75. Esto indica que los países con mayores niveles
+de escolaridad tienden a presentar una esperanza de vida más alta.
+
+Asimismo, se identificó una relación negativa entre la mortalidad
+adulta y la esperanza de vida, con una correlación aproximada de
+-0.70. Esto significa que los registros con mayores valores de
+mortalidad adulta tienden a presentar menores valores de esperanza
+de vida.
 
 ### ¿Qué significa?
 
-Estos resultados permiten observar que las condiciones de educación
-y salud están relacionadas con las diferencias en la esperanza de
-vida entre países. También muestran la importancia de analizar la
-evolución de estos indicadores a lo largo del tiempo para comprender
-mejor las condiciones de vida de la población. Sin embargo, estas
-relaciones no significan que un solo factor explique por completo la
-esperanza de vida.
+Los resultados permiten observar que la esperanza de vida presenta
+diferencias entre países y que mantiene relaciones con indicadores
+de educación y salud. Sin embargo, estas relaciones no demuestran
+que un indicador sea la causa directa de los cambios en la esperanza
+de vida, ya que también pueden intervenir otros factores.
 
 ### ¿Qué se recomienda?
 
-Se recomienda fortalecer las acciones relacionadas con el acceso a
-la educación y los servicios de salud, especialmente en los países
-que presentan mayores dificultades. También es importante realizar
-un seguimiento periódico de los indicadores de salud y bienestar
-para identificar necesidades y orientar mejor las decisiones.
-Finalmente, se sugiere utilizar este tipo de información como apoyo
-para comprender las diferencias entre países y establecer estrategias
-que contribuyan a mejorar la calidad de vida de la población.
+Se propone evaluar acciones orientadas al fortalecimiento del acceso
+a la educación y a los servicios de salud, teniendo en cuenta las
+diferencias observadas entre los países.
+
+También se recomienda considerar el seguimiento periódico de los
+indicadores de salud, educación y bienestar como una alternativa
+para identificar necesidades y apoyar la toma de decisiones.
+
+Estas acciones se presentan como opciones que podrían evaluarse
+en futuros análisis. Los resultados del presente estudio no permiten
+afirmar que su aplicación produzca directamente un aumento en la
+esperanza de vida.
 """)
 
