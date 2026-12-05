@@ -48,7 +48,7 @@ def calcular_prueba_welch(datos):
 
 df = cargar_datos()
 
-st.title("Análisis de la esperanza de vida")
+st.title("Análisis de esperanza de vida – Life Expectancy Data")
 st.write(
     "Explora cómo se relaciona la esperanza de vida con el estado de desarrollo "
     "de los países, el paso del tiempo y algunos indicadores de salud y educación."
