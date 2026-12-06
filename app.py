@@ -453,7 +453,7 @@ with st.expander("Consultar resultados de la prueba de Welch"):
         "un país en un año y algunos países aparecen en varios años. "
         "Por esta razón, las observaciones pueden no ser independientes. "
         "Esta situación puede afectar uno de los supuestos de la prueba "
-        "de Welch, por lo que el resultado debe interpretarse con cautela."
+        "de Welch, por lo que el resultado debe interpretarse con precaución."
     )
 
 # Hallazgos y recomendaciones
