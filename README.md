@@ -8,7 +8,7 @@ El dashboard permite filtrar los datos por estado de desarrollo y rango de años
 
 ## Captura del dashboard
 
-![Dashboard de esperanza de vida](captura-dashboard.png)
+![Dashboard de esperanza de vida](captura_dashboard.png)
 
 ## Dashboard publicado
 
